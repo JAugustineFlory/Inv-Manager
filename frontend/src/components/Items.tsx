@@ -1,28 +1,94 @@
+import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
+
+type Item = {
+  id: number;
+  name: string;
+  description: string | null;
+  quantity: number;
+};
+
 
 function Items() {
   const { option } = useParams();
-  const sampleItems = [
-    { id: 1, name: 'Apples', description: 'Granny Smith', quantity: 10 },
-    { id: 2, name: 'Milk', description: 'Whole Milk', quantity: 3 },
-  ];
+  const [items, setItems] = useState<Item[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const views: Record<string, { title: string; list: typeof sampleItems }> = {
-    all: { title: 'All Inventories', list: sampleItems },
-    myInventory: { title: 'My Inventory', list: sampleItems.slice(0, 1) },
-  };
+  useEffect(() => {
+    if (option !== 'all') {
+      setItems([]);
+      setLoading(false);
+      return;
+    }
 
-  const view = views[option ?? ''] ?? { 
-    title: 'Inventory not found', 
-    list: [] 
-  };
-  // GET
+    const controller = new AbortController();
 
-  return(
+    async function loadItems() {
+      setLoading(true);
+      setError(null);
+
+      try {
+        const response = await fetch('http://localhost:8000/api/items', {
+          signal: controller.signal,
+        });
+
+        if (!response.ok) {
+          throw new Error(`Could not load items (${response.status})`);
+        }
+
+        const fetchedItems: Item[] = await response.json();
+        setItems(fetchedItems);
+      } catch (error) {
+        if (controller.signal.aborted) return;
+
+        setError(
+          error instanceof Error ? error.message : 'An unexpected error occurred.',
+        );
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    void loadItems();
+
+    return () => controller.abort();
+  }, [option]);
+
+  if (option === 'myInventory') {
+    return (
+      <div className="item-list">
+        <h2>My Inventory</h2>
+        <hr />
+        <p>Sign in to view your inventory. This Route will be added with authentication</p>
+      </div>
+    );
+  }
+
+  if (option !== 'all') {
+    return (
+      <div className="item-list">
+        <h2>Inventory not found</h2>
+        <hr />
+      </div>
+    );
+  }
+
+  return (
     <div className="item-list">
-      <h2>{view.title}</h2>
+      <h2>All Inventories</h2>
       <hr />
-      {view.list.map((item) => (
+
+      {loading && <p>Loading items...</p>}
+      {error && <p role="alert">{error}</p>}
+
+      {!loading && !error && items.length === 0 && <p>No items found.</p>}
+
+      {!loading &&
+      !error &&
+      items.map((item) => (
         <div className="item-card" key={item.id}>
           <p id="name">{item.name}</p>
           <p id="description">{item.description}</p>
@@ -30,15 +96,10 @@ function Items() {
             <p>Quantity:</p>
             {item.quantity}
           </div>
-          <button id="edit-btn">edit</button>
-          <button id="delete-btn">delete</button>
         </div>
       ))}
     </div>
-  )
-
+  );
 }
-
-
 
 export default Items;
