@@ -8,11 +8,11 @@ from app.db.session import SessionLocal
 from app.models.entities import Item, User
 
 DEMO_ACCOUNTS = (
-    ("Demo User", "demo@example.test", 5),
-    ("Alex Chen", "alex.chen@example.test", 8),
-    ("Priya Patel", "priya.patel@example.test", 12),
-    ("Jordan Brooks", "jordan.brooks@example.test", 16),
-    ("Sam Rivera", "sam.rivera@example.test", 20),
+    ("Demo User", "demo@example.com", 5),
+    ("Alex Chen", "alex.chen@example.com", 8),
+    ("Priya Patel", "priya.patel@example.com", 12),
+    ("Jordan Brooks", "jordan.brooks@example.com", 16),
+    ("Sam Rivera", "sam.rivera@example.com", 20),
 )
 
 SAMPLE_ITEMS = (
