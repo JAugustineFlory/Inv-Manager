@@ -135,14 +135,16 @@ function Login({ onAuthenticated }: LoginProps) {
 
           {error && <p role="alert">{error}</p>}
 
-          <p>
-            {isLogin
-              ? "Don't have an account?"
-              : 'Already have an account?'}
-          </p>
-          <button type="button" onClick={toggleMode}>
-            {isLogin ? 'Sign up' : 'Log in'}
-          </button>
+          <div className="have-account">
+            <p className="have-account">
+              {isLogin
+                ? "Don't have an account?"
+                : 'Already have an account?'}
+            </p>
+            <button type="button" onClick={toggleMode}>
+              {isLogin ? 'Sign up' : 'Log in'}
+            </button>
+          </div>
         </div>
 
         <div className="info item-card">
