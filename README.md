@@ -188,11 +188,11 @@ they do not already exist. All demo accounts use the password configured by
 
 Demo account emails:
 
-- `demo@example.test`
-- `alex.chen@example.test`
-- `priya.patel@example.test`
-- `jordan.brooks@example.test`
-- `sam.rivera@example.test`
+- `demo@example.com`
+- `alex.chen@example.com`
+- `priya.patel@example.com`
+- `jordan.brooks@example.com`
+- `sam.rivera@example.com`
 
 Use the configured local demo password to sign in as any of these accounts.
 Do not use demo credentials for a publicly deployed application.
