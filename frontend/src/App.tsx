@@ -65,6 +65,11 @@ function App() {
           />
         </Routes>
       </main>
+
+      <footer>
+        <h4>Support/Review the project:</h4>
+        <a href="https://github.com/JAugustineFlory/Inv-Manager">Github</a>
+      </footer>
     </>
   );
 }
