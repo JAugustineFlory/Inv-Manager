@@ -8,7 +8,7 @@ Inv-Manager is a template example of an inventory management tool that can be ad
 - Providing an overview of multiple store's inventories
 
 ## Frontend Hosted at:
-[Inv-Manager](https://inv-manager-augustine.netlify.app/login)
+[Inv-Manager](https://inv-manager-augustine.netlify.app)
 
 ## Backend not yet hosted:...
 
