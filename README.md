@@ -7,6 +7,17 @@ Inv-Manager is a template example of an inventory management tool that can be ad
 - Managing warehouse items and shipments
 - Providing an overview of multiple store's inventories
 
+## Frontend Hosted at:
+[Inv-Manager](https://inv-manager-augustine.netlify.app/login)
+
+## Backend not yet hosted:...
+
+## For devs:
+1. fork project
+2. pull to local
+3. run ```docker compose up --build```
+4. go to ```http://127.0.0.1/5173```
+
 ## Default Features:
 
 <table>
