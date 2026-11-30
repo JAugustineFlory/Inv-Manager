@@ -29,3 +29,11 @@ def create_access_token(subject: str) -> str:
         os.environ["JWT_SECRET_KEY"],
         algorithm=JWT_ALGORITHM,
     )
+
+
+def decode_access_token(token: str) -> dict[str, object]:
+    return jwt.decode(
+        token,
+        os.environ["JWT_SECRET_KEY"],
+        algorithms=[JWT_ALGORITHM],
+    )
