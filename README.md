@@ -7,8 +7,9 @@ authenticated personal inventory management.
 
 The frontend is deployed at
 [inv-manager-augustine.netlify.app](https://inv-manager-augustine.netlify.app).
-The API and database are currently intended for local development; production
-backend hosting is not configured in this repository yet.
+The API is deployed at
+[inv-manager-api](https://inv-manager-production.up.railway.app/docs#/).
+The Database is hosted by Supabase
 
 ## Features
 
@@ -252,25 +253,7 @@ cd backend
 uv run --group dev ruff check app
 ```
 
-## Deployment status and next hosting steps
 
-The frontend is hosted on Netlify. The FastAPI backend is not currently hosted,
-and the local Docker Compose configuration is for development only.
-
-To connect a deployed frontend to a hosted API:
-
-1. Deploy the FastAPI application to a host that supports Python or Docker and
-   provide a managed PostgreSQL database.
-2. Configure backend secrets (`DATABASE_URL`, `JWT_SECRET_KEY`, and any required
-   seed settings) through the backend host's secret/environment-variable
-   settings.
-3. Configure the Netlify site environment variable
-   `VITE_API_BASE_URL` to the public HTTPS URL of the API, then redeploy the
-   frontend. Vite embeds this value at build time.
-4. Add the exact deployed Netlify site origin to the FastAPI CORS
-   `allow_origins` list.
-5. Confirm that database migrations run safely during deployment and that demo
-   seeding is disabled or appropriate for production.
 
 Do not expose a database URL, password, JWT secret, or other server credential
 in Netlify's frontend `VITE_*` variables.
