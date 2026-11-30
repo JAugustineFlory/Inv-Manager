@@ -30,7 +30,7 @@ function NavBar({ isAuthenticated, onLogout }: NavBarProps) {
               </NavLink>
             </div>
 
-            <button type="button" onClick={onLogout}>
+            <button className="login-btn logout-btn" type="button" onClick={onLogout}>
               Log out
             </button>
           </>

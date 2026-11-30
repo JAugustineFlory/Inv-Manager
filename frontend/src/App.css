@@ -23,7 +23,7 @@ button, .btn, NavLink {
   margin: 10px;
   padding: 10px;
   background-color: #11111111;
-  border: none;
+  border: solid white 1px;
   cursor: pointer;
 }
 button:visited, .btn:visited, NavLink:visited, a:visited {
@@ -56,6 +56,7 @@ nav {
   border-radius: 15px;
   background-image: var(--card-bkg);
   margin: 10px;
+  height: 100%;
 }
 .profile {
   width: fit-content;
@@ -92,34 +93,75 @@ nav {
   padding: 2% 5%;
   border-radius: 15px;
   margin: 2% 0;
-  grid-template-rows: repeat(2, 1fr);
-  grid-template-columns: 4fr 6fr 1fr 1fr;
+  grid-template-rows: minmax(80px, auto) minmax(70px, auto);
+  grid-template-columns: minmax(150px, 4fr) minmax(200px, 6fr) minmax(90px, 1fr);
   grid-template-areas:
-  "name description edit delete"
-  "quantity .. .. .."
-  ;
+    "name description delete"
+    "quantity description delete";
   column-gap: 10px;
+  row-gap: 8px;
   color: white;
   font-size: 1.3em;
 }
-#name {grid-area: name; align-self: center;}
-#description {grid-area: description;}
-#edit-btn {grid-area: edit;}
-#delete-btn {grid-area: delete;}
-#quantity {
+
+.item-name {
+  grid-area: name;
+  align-self: center;
+  margin: 0;
+}
+
+.item-description {
+  grid-area: description;
+  align-self: stretch;
+  margin: 0;
+  padding: 10px 0;
+}
+
+.delete-btn {
+  grid-area: delete;
+  align-self: start;
+  justify-self: center;
+}
+
+.quantity-section {
   grid-area: quantity;
   display: flex;
-  align-items: center;
   flex-direction: column;
-  justify-self: flex-start;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+.quantity-section p {
+  margin: 0;
+}
+
+.quantity-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.quantity-value {
+  min-width: 2ch;
+  text-align: center;
+}
+
+.quantity-controls button {
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid white;
+  border-radius: 50%;
+  font-size: 1.1em;
+  line-height: 1;
 }
 
 .item-card button {
-  width: 100%;
   color: white;
   font-size: .8em;
   height: fit-content;
-  padding: 10px 0;
   border: white 1px groove;
 }
 
@@ -152,6 +194,10 @@ form.login input {
   color: white;
   font-size: 1.3em;
   max-width: 300px;
+}
+.logout-btn {
+  scale: .7;
+  margin: 0;
 }
 .login-logo {
   background-image: var(--card-bkg-right);
@@ -194,3 +240,68 @@ footer a {
   margin-left: 1%;
 }
 footer a:hover {scale: 1.1;}
+
+form.create-item-form {
+  display: grid;
+  grid-template-columns: minmax(150px, 4fr) minmax(200px, 6fr) minmax(120px, 1fr);
+  grid-template-rows: minmax(70px, auto) minmax(70px, auto);
+  grid-template-areas:
+    "add-name item-desc add-item"
+    "add-quantity item-desc add-item";
+  align-items: stretch;
+}
+
+form.create-item-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.add-name {
+  grid-area: add-name;
+}
+
+.item-desc {
+  grid-area: item-desc;
+}
+
+.add-quantity {
+  grid-area: add-quantity;
+  justify-content: flex-end;
+}
+
+form.create-item-form input {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 15px;
+  padding: 10px 8px;
+  font-size: .8em;
+}
+
+.add-item {
+  grid-area: add-item;
+  align-self: center;
+  justify-self: center;
+  width: 100%;
+  max-width: 100px;
+}
+
+@media (max-width: 700px) {
+  .item-list > .item-card:not(.create-item-form) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto auto;
+    grid-template-areas:
+      "name delete"
+      "description description"
+      "quantity quantity";
+  }
+
+  form.create-item-form {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto auto;
+    grid-template-areas:
+      "add-name add-item"
+      "item-desc add-item"
+      "add-quantity add-item";
+  }
+}

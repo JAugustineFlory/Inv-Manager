@@ -24,7 +24,7 @@ function Items({ token, onUnauthorized }: ItemsProps) {
   const [error, setError] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [quantity, setQuantity] = useState('1');
+  const [quantity, setQuantity] = useState(1);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -100,12 +100,6 @@ function Items({ token, onUnauthorized }: ItemsProps) {
     event.preventDefault();
     if (!token) return;
 
-    const parsedQuantity = Number(quantity);
-    if (!Number.isInteger(parsedQuantity) || parsedQuantity < 0) {
-      setError('Quantity must be a whole number greater than or equal to zero.');
-      return;
-    }
-
     setSaving(true);
     setError(null);
 
@@ -113,13 +107,13 @@ function Items({ token, onUnauthorized }: ItemsProps) {
       const created = await createItem(token, {
         name: name.trim(),
         description: description.trim() || null,
-        quantity: parsedQuantity,
+        quantity,
       });
 
       setItems((current) => [...current, created]);
       setName('');
       setDescription('');
-      setQuantity('1');
+      setQuantity(1);
     } catch (caught) {
       handleError(caught);
     } finally {
@@ -127,37 +121,24 @@ function Items({ token, onUnauthorized }: ItemsProps) {
     }
   }
 
-  async function handleQuantityUpdate(
-    event: FormEvent<HTMLFormElement>,
-    itemId: number,
-  ) {
-    event.preventDefault();
+  async function handleAdjustQuantity(item: Item, adjustment: number) {
     if (!token) return;
 
-    const formData = new FormData(event.currentTarget);
-    const rawQuantity = formData.get('quantity');
-
-    if (typeof rawQuantity !== 'string' || rawQuantity.trim() === '') {
-      setError('Enter a quantity before saving.');
-      return;
-    }
-
-    const parsedQuantity = Number(rawQuantity);
-    if (!Number.isInteger(parsedQuantity) || parsedQuantity < 0) {
-      setError('Quantity must be a whole number greater than or equal to zero.');
-      return;
-    }
+    const updatedQuantity = item.quantity + adjustment;
+    if (updatedQuantity < 0) return;
 
     setSaving(true);
     setError(null);
 
     try {
-      const updated = await patchItem(token, itemId, {
-        quantity: parsedQuantity,
+      const updated = await patchItem(token, item.id, {
+        quantity: updatedQuantity,
       });
 
       setItems((current) =>
-        current.map((item) => (item.id === itemId ? updated : item)),
+        current.map((currentItem) =>
+          currentItem.id === item.id ? updated : currentItem,
+        ),
       );
     } catch (caught) {
       handleError(caught);
@@ -211,8 +192,11 @@ function Items({ token, onUnauthorized }: ItemsProps) {
       <hr />
 
       {isMyInventory && (
-        <form className="item-card" onSubmit={handleCreate}>
-          <label>
+        <form
+          className="item-card create-item-form"
+          onSubmit={handleCreate}
+        >
+          <label className="add-name">
             Item name
             <input
               value={name}
@@ -222,7 +206,7 @@ function Items({ token, onUnauthorized }: ItemsProps) {
             />
           </label>
 
-          <label>
+          <label className="item-desc">
             Description
             <input
               value={description}
@@ -230,19 +214,32 @@ function Items({ token, onUnauthorized }: ItemsProps) {
             />
           </label>
 
-          <label>
-            Quantity
-            <input
-              type="number"
-              min="0"
-              step="1"
-              value={quantity}
-              onChange={(event) => setQuantity(event.target.value)}
-              required
-            />
-          </label>
+          <div className="quantity-section add-quantity">
+            <p>Quantity:</p>
+            <div className="quantity-controls">
+              <button
+                type="button"
+                aria-label="Decrease new item quantity"
+                disabled={quantity <= 0 || saving}
+                onClick={() => setQuantity((current) => current - 1)}
+              >
+                −
+              </button>
+              <span className="quantity-value" aria-live="polite">
+                {quantity}
+              </span>
+              <button
+                type="button"
+                aria-label="Increase new item quantity"
+                disabled={saving}
+                onClick={() => setQuantity((current) => current + 1)}
+              >
+                +
+              </button>
+            </div>
+          </div>
 
-          <button type="submit" disabled={saving}>
+          <button className="add-item" type="submit" disabled={saving}>
             Add item
           </button>
         </form>
@@ -256,40 +253,44 @@ function Items({ token, onUnauthorized }: ItemsProps) {
       {!loading &&
         items.map((item) => (
           <div className="item-card" key={item.id}>
-            <p id="name">{item.name}</p>
-            <p id="description">{item.description ?? 'No description'}</p>
+            <p className="item-name">{item.name}</p>
+            <p className="item-description">
+              {item.description ?? 'No description'}
+            </p>
 
-            <div id="quantity">
+            <div className="quantity-section">
               <p>Quantity:</p>
-              {item.quantity}
+              <div className="quantity-controls">
+                {isMyInventory && (
+                  <button
+                    type="button"
+                    aria-label={`Decrease ${item.name} quantity`}
+                    disabled={item.quantity <= 0 || saving}
+                    onClick={() => void handleAdjustQuantity(item, -1)}
+                  >
+                    −
+                  </button>
+                )}
+                <span className="quantity-value" aria-live="polite">
+                  {item.quantity}
+                </span>
+                {isMyInventory && (
+                  <button
+                    type="button"
+                    aria-label={`Increase ${item.name} quantity`}
+                    disabled={saving}
+                    onClick={() => void handleAdjustQuantity(item, 1)}
+                  >
+                    +
+                  </button>
+                )}
+              </div>
             </div>
 
             {isMyInventory && (
               <>
-                <form
-                  id="edit-btn"
-                  onSubmit={(event) =>
-                    handleQuantityUpdate(event, item.id)
-                  }
-                >
-                  <label>
-                    New quantity
-                    <input
-                      name="quantity"
-                      type="number"
-                      min="0"
-                      step="1"
-                      defaultValue={item.quantity}
-                      required
-                    />
-                  </label>
-                  <button type="submit" disabled={saving}>
-                    Save
-                  </button>
-                </form>
-
                 <button
-                  id="delete-btn"
+                  className="delete-btn"
                   type="button"
                   disabled={saving}
                   onClick={() => void handleDelete(item.id)}
