@@ -29,8 +29,9 @@ function Items() {
       setError(null);
 
       try {
-        const response = await fetch('http://localhost:8000/api/items', {
-          signal: controller.signal,
+        const response = await fetch(
+          `${import.meta.env.VITE_API_BASE_URL}/api/items`, {
+            signal: controller.signal, 
         });
 
         if (!response.ok) {
